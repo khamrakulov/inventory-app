@@ -1,0 +1,237 @@
+﻿@model IEnumerable<InventoryApp.Controllers.AdminUserViewModel>
+@{
+    ViewData["Title"] = "Администрирование пользователей";
+}
+
+<div class="mb-8">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Администрирование</h1>
+            <p class="mt-1 text-sm text-gray-600">
+                Управление пользователями и их правами доступа
+            </p>
+        </div>
+        <a asp-action="Stats" 
+           class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors inline-flex items-center">
+            <i class="fas fa-chart-bar mr-2"></i>Статистика
+        </a>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-lg shadow">
+        <div class="flex items-center">
+            <div class="flex-shrink-0">
+                <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-users text-blue-600"></i>
+                </div>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm font-medium text-gray-600">Всего пользователей</p>
+                <p class="text-2xl font-semibold text-gray-900">@Model.Count()</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow">
+        <div class="flex items-center">
+            <div class="flex-shrink-0">
+                <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-user-shield text-purple-600"></i>
+                </div>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm font-medium text-gray-600">Администраторы</p>
+                <p class="text-2xl font-semibold text-gray-900">@Model.Count(u => u.IsAdmin)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow">
+        <div class="flex items-center">
+            <div class="flex-shrink-0">
+                <div class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-user-lock text-red-600"></i>
+                </div>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm font-medium text-gray-600">Заблокированные</p>
+                <p class="text-2xl font-semibold text-gray-900">@Model.Count(u => u.IsLocked)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow">
+        <div class="flex items-center">
+            <div class="flex-shrink-0">
+                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-user-plus text-green-600"></i>
+                </div>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm font-medium text-gray-600">Активные</p>
+                <p class="text-2xl font-semibold text-gray-900">@Model.Count(u => !u.IsLocked)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-xl font-semibold text-gray-900">Пользователи</h2>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Пользователь
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Email
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Роль
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Статус
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Дата регистрации
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Действия
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                @foreach (var user in Model)
+                {
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 h-10 w-10">
+                                    <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
+                                        <i class="fas fa-user text-gray-600"></i>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <div class="text-sm font-medium text-gray-900">@user.UserName</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">@user.Email</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            @if (user.IsAdmin)
+                            {
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                    <i class="fas fa-shield-alt mr-1"></i>Администратор
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                    <i class="fas fa-user mr-1"></i>Пользователь
+                                </span>
+                            }
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            @if (user.IsLocked)
+                            {
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                    <i class="fas fa-lock mr-1"></i>Заблокирован
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    <i class="fas fa-check mr-1"></i>Активен
+                                </span>
+                            }
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            @user.CreatedAt.ToString("dd.MM.yyyy")
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div class="flex space-x-2">
+                                <!-- Toggle Admin -->
+                                <form asp-action="ToggleAdmin" asp-route-userId="@user.Id" method="post" class="inline">
+                                    @if (user.IsAdmin)
+                                    {
+                                        <button type="submit" 
+                                                onclick="return confirm('Убрать права администратора у @user.UserName?')"
+                                                class="text-purple-600 hover:text-purple-900 px-2 py-1 rounded hover:bg-purple-50 transition-colors"
+                                                title="Убрать права администратора">
+                                            <i class="fas fa-user-minus"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit"
+                                                onclick="return confirm('Предоставить права администратора пользователю @user.UserName?')"
+                                                class="text-purple-600 hover:text-purple-900 px-2 py-1 rounded hover:bg-purple-50 transition-colors"
+                                                title="Предоставить права администратора">
+                                            <i class="fas fa-user-plus"></i>
+                                        </button>
+                                    }
+                                </form>
+
+                                <!-- Toggle Lock -->
+                                <form asp-action="ToggleLock" asp-route-userId="@user.Id" method="post" class="inline">
+                                    @if (user.IsLocked)
+                                    {
+                                        <button type="submit"
+                                                onclick="return confirm('Разблокировать пользователя @user.UserName?')"
+                                                class="text-green-600 hover:text-green-900 px-2 py-1 rounded hover:bg-green-50 transition-colors"
+                                                title="Разблокировать">
+                                            <i class="fas fa-unlock"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit"
+                                                onclick="return confirm('Заблокировать пользователя @user.UserName?')"
+                                                class="text-yellow-600 hover:text-yellow-900 px-2 py-1 rounded hover:bg-yellow-50 transition-colors"
+                                                title="Заблокировать">
+                                            <i class="fas fa-lock"></i>
+                                        </button>
+                                    }
+                                </form>
+
+                                <!-- Delete User -->
+                                <form asp-action="Delete" asp-route-userId="@user.Id" method="post" class="inline">
+                                    <button type="submit"
+                                            onclick="return confirm('ВНИМАНИЕ! Удаление пользователя @user.UserName необратимо. Продолжить?')"
+                                            class="text-red-600 hover:text-red-900 px-2 py-1 rounded hover:bg-red-50 transition-colors"
+                                            title="Удалить пользователя">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-12">
+        <i class="fas fa-users text-gray-300 text-6xl mb-4"></i>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">Нет пользователей</h3>
+        <p class="text-gray-500">В системе пока нет зарегистрированных пользователей</p>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // Add any admin-specific JavaScript here
+        console.log('Admin panel loaded');
+    </script>
+}

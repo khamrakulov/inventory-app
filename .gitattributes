@@ -1,0 +1,6 @@
+﻿# Use LF line endings for all text files (cross-platform friendly)
+* text=auto eol=lf
+
+# Keep CRLF only for Windows-specific files if needed
+*.sln text eol=crlf
+*.csproj text eol=crlf

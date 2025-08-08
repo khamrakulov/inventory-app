@@ -1,0 +1,17 @@
+﻿# Migration Dockerfile
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS base
+WORKDIR /src
+
+# Install EF tools
+RUN dotnet tool install --global dotnet-ef
+ENV PATH="$PATH:/root/.dotnet/tools"
+
+# Copy project files
+COPY ["InventoryApp.csproj", "./"]
+RUN dotnet restore "InventoryApp.csproj"
+
+# Copy source code
+COPY . .
+
+# Wait for database and run migrations
+ENTRYPOINT ["sh", "-c", "dotnet ef database update --verbose"]

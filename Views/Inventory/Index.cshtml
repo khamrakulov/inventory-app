@@ -1,0 +1,169 @@
+﻿@model InventoryApp.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Мои инвентари";
+}
+
+<div class="mb-8">
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Мои инвентари</h1>
+            <p class="mt-1 text-sm text-gray-600">
+                Управляйте своими инвентарями и теми, к которым у вас есть доступ
+            </p>
+        </div>
+        <a asp-action="Create" 
+           class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors inline-flex items-center">
+            <i class="fas fa-plus mr-2"></i>Создать инвентарь
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- My Inventories -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+                <i class="fas fa-user mr-3 text-purple-500"></i>Созданные мной
+            </h2>
+        </div>
+        <div class="p-6">
+            @if (Model.MyInventories.Any())
+            {
+                <div class="space-y-4">
+                    @foreach (var inventory in Model.MyInventories)
+                    {
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-medium text-gray-900 mb-2">
+                                        <a asp-action="Details" asp-route-id="@inventory.Id" 
+                                           class="hover:text-blue-600 transition-colors">
+                                            @inventory.Title
+                                        </a>
+                                    </h3>
+                                    <p class="text-gray-600 text-sm mb-3 line-clamp-2">@inventory.Description</p>
+                                    <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                        <span class="flex items-center">
+                                            <i class="fas fa-box mr-1"></i>@inventory.ItemCount элементов
+                                        </span>
+                                        <span class="flex items-center">
+                                            <i class="fas fa-calendar mr-1"></i>@inventory.UpdatedAt.ToString("dd.MM.yyyy")
+                                        </span>
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium @(inventory.IsPublic ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800")">
+                                            @(inventory.IsPublic ? "Публичный" : "Приватный")
+                                        </span>
+                                    </div>
+                                    @if (inventory.TagNames.Any())
+                                    {
+                                        <div class="mt-3 flex flex-wrap gap-2">
+                                            @foreach (var tag in inventory.TagNames.Take(3))
+                                            {
+                                                <span class="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
+                                                    #@tag
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                <div class="ml-4 flex space-x-2">
+                                    <a asp-action="Edit" asp-route-id="@inventory.Id" 
+                                       class="text-gray-400 hover:text-blue-600 transition-colors p-2">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button onclick="deleteInventory(@inventory.Id)" 
+                                            class="text-gray-400 hover:text-red-600 transition-colors p-2">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-12">
+                    <i class="fas fa-plus-circle text-gray-300 text-5xl mb-4"></i>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Создайте свой первый инвентарь</h3>
+                    <p class="text-gray-500 mb-6">Начните управлять своими предметами и документами</p>
+                    <a asp-action="Create" 
+                       class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors inline-flex items-center">
+                        <i class="fas fa-plus mr-2"></i>Создать инвентарь
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Accessible Inventories -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+                <i class="fas fa-users mr-3 text-green-500"></i>Доступные мне
+            </h2>
+        </div>
+        <div class="p-6">
+            @if (Model.AccessibleInventories.Any())
+            {
+                <div class="space-y-4">
+                    @foreach (var inventory in Model.AccessibleInventories)
+                    {
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-medium text-gray-900 mb-2">
+                                        <a asp-action="Details" asp-route-id="@inventory.Id" 
+                                           class="hover:text-blue-600 transition-colors">
+                                            @inventory.Title
+                                        </a>
+                                    </h3>
+                                    <p class="text-gray-600 text-sm mb-3 line-clamp-2">@inventory.Description</p>
+                                    <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                        <span class="flex items-center">
+                                            <i class="fas fa-user mr-1"></i>@inventory.OwnerName
+                                        </span>
+                                        <span class="flex items-center">
+                                            <i class="fas fa-box mr-1"></i>@inventory.ItemCount элементов
+                                        </span>
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium @(inventory.IsPublic ? "bg-green-100 text-green-800" : "bg-blue-100 text-blue-800")">
+                                            @(inventory.IsPublic ? "Публичный" : "Предоставлен доступ")
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-12">
+                    <i class="fas fa-user-friends text-gray-300 text-5xl mb-4"></i>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Нет доступных инвентарей</h3>
+                    <p class="text-gray-500">Пока никто не предоставил вам доступ к своим инвентарям</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function deleteInventory(id) {
+            if (confirm('Вы уверены, что хотите удалить этот инвентарь? Это действие нельзя отменить.')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/inventory/${id}/delete`;
+                
+                const token = document.createElement('input');
+                token.type = 'hidden';
+                token.name = '__RequestVerificationToken';
+                token.value = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                form.appendChild(token);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+}

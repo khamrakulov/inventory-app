@@ -1,0 +1,207 @@
+﻿@model IEnumerable<InventoryApp.ViewModels.InventoryViewModel>
+@{
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
+    var tagName = ViewBag.TagName as string;
+    var currentPage = ViewBag.CurrentPage as int? ?? 1;
+    
+    if (!string.IsNullOrEmpty(tagName))
+    {
+        ViewData["Title"] = $"Инвентари с тегом #{tagName}";
+    }
+    else if (!string.IsNullOrEmpty(searchTerm))
+    {
+        ViewData["Title"] = $"Поиск: {searchTerm}";
+    }
+    else
+    {
+        ViewData["Title"] = "Поиск инвентарей";
+    }
+}
+
+<div class="mb-8">
+    @if (!string.IsNullOrEmpty(tagName))
+    {
+        <div class="flex items-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-900 mr-4">
+                Инвентари с тегом 
+                <span class="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-2xl">#@tagName</span>
+            </h1>
+        </div>
+    }
+    else
+    {
+        <h1 class="text-3xl font-bold text-gray-900 mb-4">
+            @if (!string.IsNullOrEmpty(searchTerm))
+            {
+                <span>Результаты поиска для: "<span class="text-blue-600">@searchTerm</span>"</span>
+            }
+            else
+            {
+                <span>Все инвентари</span>
+            }
+        </h1>
+    }
+
+    <!-- Search Form -->
+    <form asp-controller="Home" asp-action="Search" method="get" class="max-w-2xl">
+        <div class="relative">
+            <input type="text" name="q" value="@searchTerm"
+                   placeholder="Поиск по инвентарям, описаниям, тегам..." 
+                   class="w-full px-4 py-3 pl-12 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 transition-colors">
+            <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+            <button type="submit" 
+                    class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">
+                Найти
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Results -->
+@if (Model.Any())
+{
+    <div class="mb-6 text-sm text-gray-600">
+        Найдено результатов: <strong>@Model.Count()</strong>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @foreach (var inventory in Model)
+        {
+            <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                @if (!string.IsNullOrEmpty(inventory.ImageUrl))
+                {
+                    <div class="h-48 bg-cover bg-center" style="background-image: url('@inventory.ImageUrl')"></div>
+                }
+                else
+                {
+                    <div class="h-48 bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                        <i class="fas fa-boxes text-white text-4xl opacity-80"></i>
+                    </div>
+                }
+                
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="text-lg font-semibold text-gray-900">
+                            <a asp-controller="Inventory" asp-action="Details" asp-route-id="@inventory.Id" 
+                               class="hover:text-blue-600 transition-colors">
+                                @inventory.Title
+                            </a>
+                        </h3>
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium @(inventory.IsPublic ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800")">
+                            @(inventory.IsPublic ? "Публичный" : "Приватный")
+                        </span>
+                    </div>
+                    
+                    <p class="text-gray-600 text-sm mb-4 line-clamp-3">@inventory.Description</p>
+                    
+                    <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                        <div class="flex items-center space-x-3">
+                            <span class="flex items-center">
+                                <i class="fas fa-user mr-1"></i>@inventory.OwnerName
+                            </span>
+                            <span class="flex items-center">
+                                <i class="fas fa-box mr-1"></i>@inventory.ItemCount
+                            </span>
+                        </div>
+                        <span class="text-xs">@inventory.CreatedAt.ToString("dd.MM.yyyy")</span>
+                    </div>
+                    
+                    @if (inventory.TagNames.Any())
+                    {
+                        <div class="flex flex-wrap gap-2">
+                            @foreach (var tag in inventory.TagNames.Take(4))
+                            {
+                                <a asp-controller="Home" asp-action="Tag" asp-route-name="@tag" 
+                                   class="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded hover:bg-blue-200 transition-colors">
+                                    #@tag
+                                </a>
+                            }
+                            @if (inventory.TagNames.Count > 4)
+                            {
+                                <span class="text-xs text-gray-500">+@(inventory.TagNames.Count - 4) еще</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Pagination (placeholder) -->
+    <div class="mt-8 flex justify-center">
+        <nav class="flex items-center space-x-2">
+            <button class="px-3 py-2 text-gray-500 hover:text-gray-700 disabled:opacity-50" disabled>
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <span class="px-3 py-2 bg-blue-600 text-white rounded">1</span>
+            <button class="px-3 py-2 text-gray-500 hover:text-gray-700">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </nav>
+    </div>
+}
+else
+{
+    <div class="text-center py-16">
+        <div class="mb-8">
+            <i class="fas fa-search text-gray-300 text-6xl mb-4"></i>
+            <h3 class="text-xl font-medium text-gray-900 mb-2">Ничего не найдено</h3>
+            @if (!string.IsNullOrEmpty(searchTerm))
+            {
+                <p class="text-gray-500 mb-6">
+                    По запросу "<strong>@searchTerm</strong>" не найдено инвентарей.<br>
+                    Попробуйте изменить поисковый запрос или просмотрите все инвентари.
+                </p>
+                <div class="space-x-4">
+                    <a asp-controller="Home" asp-action="Search" 
+                       class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        Показать все инвентари
+                    </a>
+                    <a asp-controller="Home" asp-action="Index" 
+                       class="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-50 transition-colors">
+                        На главную
+                    </a>
+                </div>
+            }
+            else if (!string.IsNullOrEmpty(tagName))
+            {
+                <p class="text-gray-500 mb-6">
+                    С тегом "<strong>@tagName</strong>" не найдено инвентарей.
+                </p>
+                <a asp-controller="Home" asp-action="Index" 
+                   class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                    На главную
+                </a>
+            }
+            else
+            {
+                <p class="text-gray-500 mb-6">Пока что нет инвентарей для отображения</p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Inventory" asp-action="Create" 
+                       class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        Создать первый инвентарь
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" 
+                       class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        Войти в систему
+                    </a>
+                }
+            }
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <style>
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+}    

@@ -1,0 +1,54 @@
+﻿# .NET build files
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.vs/
+.vscode/
+.idea/
+.env
+.env.*  # if you use .env.local or .env.production
+/app/keys/
+appsettings.*.json
+
+# Build artifacts
+/app/publish/
+*/app/publish/
+*/app/build/
+*.db
+
+# User secrets
+secrets.json
+
+# ASP.NET environment-specific files
+appsettings.Development.json
+appsettings.*.json
+
+# Logs
+*.log
+logs/
+
+# Rider
+.idea/
+
+# macOS
+.DS_Store
+
+# Node
+node_modules/
+pnpm-lock.yaml
+
+# Tailwind output
+wwwroot/css/output.css
+
+# Docker-related
+/https/
+*.pfx
+
+# VS Code
+.vscode/
+
+# Data Protection Keys (optional)
+**/DataProtection-Keys/

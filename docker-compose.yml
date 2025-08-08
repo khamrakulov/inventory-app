@@ -1,0 +1,61 @@
+﻿services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: inventory_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: inventorydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d inventorydb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: inventory_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=inventorydb;Username=postgres;Password=postgres
+      GOOGLE_CLIENT_ID: 890603859787-po0h8dch9m5ubc324k136kkg25u2kuam.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: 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
+      GITHUB_CLIENT_ID: Ov23liQti2mPHFN7kmKa
+      GITHUB_CLIENT_SECRET: fc0e5e6261a7c2845c8904ec442361d27f183853
+      DATA_PROTECTION_PATH: /app/keys
+    ports:
+      - "5000:8080"
+    volumes:
+      - ./wwwroot:/app/wwwroot
+      - ./Views:/app/Views
+      - ./Controllers:/app/Controllers
+      - ./Models:/app/Models
+      - dataprotection-keys:/app/keys
+
+  # Migration container
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.migrate
+    container_name: inventory_migrate
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=inventorydb;Username=postgres;Password=postgres
+    profiles:
+      - migration
+
+volumes:
+  postgres_data:
+  dataprotection-keys:

@@ -1,0 +1,211 @@
+﻿@model InventoryApp.ViewModels.InventoryViewModel
+@{
+    ViewData["Title"] = "Создать инвентарь";
+}
+
+<div class="max-w-4xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Создать новый инвентарь</h1>
+        <p class="mt-1 text-sm text-gray-600">
+            Заполните информацию о вашем новом инвентаре
+        </p>
+    </div>
+
+    <form asp-action="Create" method="post" class="bg-white shadow rounded-lg p-6">
+        <div asp-validation-summary="ModelOnly" class="bg-red-50 border border-red-200 rounded-md p-4 mb-6"></div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Basic Information -->
+            <div class="md:col-span-2">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Основная информация</h3>
+            </div>
+            
+            <div class="md:col-span-1">
+                <label asp-for="Title" class="block text-sm font-medium text-gray-700 mb-2">Название *</label>
+                <input asp-for="Title" 
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                       placeholder="Например: Офисное оборудование">
+                <span asp-validation-for="Title" class="text-red-500 text-sm"></span>
+            </div>
+            
+            <div class="md:col-span-1">
+                <label asp-for="CategoryId" class="block text-sm font-medium text-gray-700 mb-2">Категория *</label>
+                <select asp-for="CategoryId" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Выберите категорию</option>
+                    <option value="equipment">Equipment</option>
+                    <option value="furniture">Furniture</option>
+                    <option value="books">Books</option>
+                    <option value="documents">Documents</option>
+                    <option value="other">Other</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-red-500 text-sm"></span>
+            </div>
+            
+            <div class="md:col-span-2">
+                <label asp-for="Description" class="block text-sm font-medium text-gray-700 mb-2">Описание</label>
+                <textarea asp-for="Description" rows="4"
+                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          placeholder="Описание инвентаря (поддерживается Markdown)"></textarea>
+                <span asp-validation-for="Description" class="text-red-500 text-sm"></span>
+                <p class="mt-1 text-sm text-gray-500">Вы можете использовать Markdown для форматирования текста</p>
+            </div>
+            
+            <div class="md:col-span-1">
+                <label asp-for="ImageUrl" class="block text-sm font-medium text-gray-700 mb-2">URL изображения</label>
+                <input asp-for="ImageUrl" type="url"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                       placeholder="https://example.com/image.jpg">
+                <span asp-validation-for="ImageUrl" class="text-red-500 text-sm"></span>
+            </div>
+            
+            <div class="md:col-span-1 flex items-end">
+                <div class="flex flex-col">
+                    <label class="flex items-center mb-2">
+                        <input asp-for="IsPublic" type="checkbox" 
+                               class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                        <span class="ml-2 text-sm text-gray-700">Публичный инвентарь</span>
+                    </label>
+                    <p class="text-xs text-gray-500">Любой авторизованный пользователь сможет добавлять элементы</p>
+                </div>
+            </div>
+            
+            <!-- Tags -->
+            <div class="md:col-span-2">
+                <h3 class="text-lg font-medium text-gray-900 mb-4 mt-8">Теги и настройки</h3>
+            </div>
+            
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Теги</label>
+                <input type="text" id="tags-input" 
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                       placeholder="Введите теги через запятую или нажмите Enter">
+                <p class="mt-1 text-sm text-gray-500">Начните вводить, чтобы увидеть предложения существующих тегов</p>
+                <div id="tags-display" class="mt-2 flex flex-wrap gap-2"></div>
+                <input type="hidden" name="TagNamesJson" id="tags-hidden" value="">
+            </div>
+            
+            <div class="md:col-span-2">
+                <label asp-for="CustomIdFormat" class="block text-sm font-medium text-gray-700 mb-2">Формат пользовательских ID</label>
+                <input asp-for="CustomIdFormat" value="ITEM_{sequence:D4}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                       placeholder="ITEM_{sequence:D4}" oninput="updateIdPreview()">
+                <span asp-validation-for="CustomIdFormat" class="text-red-500 text-sm"></span>
+                <div class="mt-2 p-3 bg-gray-50 rounded-md">
+                    <p class="text-sm text-gray-600 mb-2">Пример ID: <span id="id-preview" class="font-mono font-bold text-blue-600">ITEM_0042</span></p>
+                    <div class="text-xs text-gray-500">
+                        <p><strong>Доступные переменные:</strong></p>
+                        <div class="grid grid-cols-2 gap-2 mt-1">
+                            <div><code>{sequence}</code> - порядковый номер</div>
+                            <div><code>{sequence:D4}</code> - номер с нулями</div>
+                            <div><code>{guid}</code> - уникальный GUID</div>
+                            <div><code>{datetime}</code> - дата и время</div>
+                            <div><code>{date}</code> - только дата</div>
+                            <div><code>{time}</code> - только время</div>
+                            <div><code>{random6}</code> - 6-значное число</div>
+                            <div><code>{random9}</code> - 9-значное число</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex justify-end space-x-4 mt-8 pt-6 border-t border-gray-200">
+            <a asp-action="Index" 
+               class="px-6 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors">
+                Отмена
+            </a>
+            <button type="submit" 
+                    class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition-colors">
+                <i class="fas fa-plus mr-2"></i>Создать инвентарь
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        let selectedTags = [];
+        
+        // Tags functionality
+        const tagsInput = document.getElementById('tags-input');
+        const tagsDisplay = document.getElementById('tags-display');
+        const tagsHidden = document.getElementById('tags-hidden');
+        
+        tagsInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ',') {
+                e.preventDefault();
+                const value = this.value.trim();
+                if (value) {
+                    addTag(value);
+                    this.value = '';
+                }
+            }
+        });
+        
+        tagsInput.addEventListener('blur', function() {
+            const value = this.value.trim();
+            if (value) {
+                addTag(value);
+                this.value = '';
+            }
+        });
+        
+        function addTag(tagName) {
+            if (tagName && !selectedTags.includes(tagName)) {
+                selectedTags.push(tagName);
+                updateTagsDisplay();
+                updateTagsHidden();
+            }
+        }
+        
+        function removeTag(tagName) {
+            selectedTags = selectedTags.filter(tag => tag !== tagName);
+            updateTagsDisplay();
+            updateTagsHidden();
+        }
+        
+        function updateTagsDisplay() {
+            tagsDisplay.innerHTML = selectedTags.map(tag => 
+                `<span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800">
+                    #${escapeHtml(tag)}
+                    <button type="button" onclick="removeTag('${escapeHtml(tag)}')" class="ml-2 hover:text-blue-600 focus:outline-none">
+                        <i class="fas fa-times text-xs"></i>
+                    </button>
+                </span>`
+            ).join('');
+        }
+        
+        function updateTagsHidden() {
+            tagsHidden.value = JSON.stringify(selectedTags);
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Custom ID preview
+        function updateIdPreview() {
+            const format = document.querySelector('[name="CustomIdFormat"]').value || 'ITEM_{sequence:D4}';
+            const preview = format
+                .replace('{sequence}', '42')
+                .replace(/\{sequence:D(\d+)\}/g, (match, digits) => '42'.padStart(parseInt(digits), '0'))
+                .replace('{guid}', 'a1b2c3d4-e5f6-7890-abcd-ef1234567890')
+                .replace('{datetime}', '20250108_143052')
+                .replace('{date}', '20250108')
+                .replace('{time}', '143052')
+                .replace('{random6}', '123456')
+                .replace('{random9}', '987654321')
+                .replace('{random20bit}', '65432')
+                .replace('{random32bit}', '1234567890');
+            
+            document.getElementById('id-preview').textContent = preview;
+        }
+        
+        // Initialize
+        updateIdPreview();
+    </script>
+}
